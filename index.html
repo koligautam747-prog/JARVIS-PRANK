@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS Security Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050807;color:#b7ffd0;font:15px Consolas,monospace}
+main{max-width:850px;margin:5vh auto;padding:22px}
+.panel{border:1px solid #1e8b54;background:#07130d;padding:22px;box-shadow:0 0 24px #00ff6630}
+h1{color:#45ff91;letter-spacing:2px}.muted{color:#91b9a0}.bar{height:18px;border:1px solid #36d879;margin:18px 0}.fill{height:100%;width:0;background:#23d66b;transition:width .35s}
+button{background:#0c321d;color:#aaffc5;border:1px solid #36d879;padding:12px 18px;font:inherit;cursor:pointer}
+#screen{display:none}#disclose{display:block;text-align:center;padding:32px}
+#disclose p{line-height:1.6}.log{min-height:180px;white-space:pre-wrap;line-height:1.7;color:#7df5a7}
+#end{display:none;color:#fff;background:#14331f;border:1px solid #42ed82;padding:18px;text-align:center;font-size:24px}
+</style></head>
+<body><main>
+<section id="disclose" class="panel">
+<h1>JARVIS PRANK DEMO</h1>
+<p>This is a harmless fake hacker-screen animation. It does not access your phone, files, camera, microphone, apps, or accounts.</p>
+<p>Only continue if you're happy to view a pretend computer-style effect.</p>
+<button id="go">Start the prank screen</button>
+</section>
+<section id="screen" class="panel">
+<h1>⚠ SIMULATED SECURITY SCAN</h1>
+<p class="muted">VISUAL EFFECT ONLY • NO DEVICE ACCESS</p>
+<div id="status">Waiting for controller…</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div id="pct">0%</div>
+<div class="log" id="log"></div>
+<div id="end">😂 JUST A PRANK! Your phone is safe.</div>
+</section></main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket=io(); let timer=null, progress=0;
+const $=id=>document.getElementById(id);
+const lines=["Initializing fictional terminal…","Loading pretend diagnostics…","Scanning imaginary sectors…","Checking demo-only status…","No files or settings are being accessed.","This is only an animation."];
+function stop(){if(timer)clearInterval(timer);timer=null;$("status").textContent="Demo paused";$("end").style.display="none";}
+function start(){stop();$("end").style.display="none";progress=0;$("fill").style.width="0%";$("pct").textContent="0%";$("status").textContent="Running simulated scan…";$("log").textContent="";
+ let i=0;timer=setInterval(()=>{progress=Math.min(100,progress+2);$("fill").style.width=progress+"%";$("pct").textContent=progress+"%";if(i<lines.length)$("log").textContent+=lines[i++]+"\\n";if(progress>=100){stop();$("status").textContent="Simulation complete";$("end").style.display="block";}},220);}
+$("go").onclick=()=>{$("disclose").style.display="none";$("screen").style.display="block";$("status").textContent="Connected. Waiting for your friend to start the demo from the controller.";};
+socket.on("prank:command",cmd=>{if($("screen").style.display==="none")return;if(cmd==="start")start();if(cmd==="stop")stop();if(cmd==="alert"){$("status").textContent="⚠ SIMULATED ALERT — no real threat detected";$("end").style.display="block";}if(cmd==="reveal"){stop();$("end").style.display="block";$("status").textContent="Demo finished";}});
+</script></body></html>

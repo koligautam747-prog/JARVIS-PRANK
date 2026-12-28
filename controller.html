@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS Prank Controller</title>
+<style>
+body{margin:0;background:#080b10;color:#e6edf3;font:16px Arial,sans-serif}main{max-width:650px;margin:7vh auto;padding:24px}
+.card{background:#111923;border:1px solid #304052;border-radius:14px;padding:24px}
+h1{color:#6dffad}input,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #526477}
+input{background:#080d13;color:white;width:100%;box-sizing:border-box;margin:8px 0 14px}
+button{background:#123d29;color:#baffd2;cursor:pointer;margin:5px 5px 5px 0}
+button.danger{background:#4b2020;color:#ffdada}#controls{display:none}.note{color:#aab8c5;line-height:1.5}
+</style></head><body><main><div class="card">
+<h1>JARVIS • PRANK CONTROL</h1>
+<p class="note">Controls only the pretend animation shown on a connected browser. It cannot operate the other person's phone.</p>
+<div id="login"><label>Controller PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="Enter PIN"><button id="loginBtn">Connect</button><p id="msg"></p></div>
+<div id="controls"><p>Controller connected.</p>
+<button data-cmd="start">▶ START SCAN</button>
+<button class="danger" data-cmd="stop">■ STOP</button>
+<button data-cmd="alert">⚠ SHOW ALERT</button>
+<button data-cmd="reveal">😂 REVEAL PRANK</button>
+<p class="note">Open the participant page on the Android phone too. Both devices must be connected to this same hosted server.</p>
+</div></div></main>
+<script src="/socket.io/socket.io.js"></script><script>
+const socket=io();let token=null;
+document.getElementById("loginBtn").onclick=()=>socket.emit("controller:login",document.getElementById("pin").value);
+socket.on("controller:login-result",r=>{if(r.ok){token=r.token;document.getElementById("login").style.display="none";document.getElementById("controls").style.display="block";}else document.getElementById("msg").textContent="Incorrect PIN. Try again.";});
+document.querySelectorAll("[data-cmd]").forEach(b=>b.onclick=()=>socket.emit("controller:command",{token,command:b.dataset.cmd}));
+</script></body></html>
